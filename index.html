@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Materias Computación">
     <title>Materias</title>
-    <link rel="icon" type="image/x-icon" href="/icons/bookmark.ico">
+    <link rel="icon" type="image/x-icon" href="./icons/bookmark.ico">
     <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
@@ -28,13 +28,13 @@
             <button onclick="verMaterias()" id="materias" class="navbar-boton activo">Materias</button>
             <button onclick="verPlanificacion()" id="planificacion" class="navbar-boton">Planificar</button>
             <button onclick="verAvance()" id="avance" class="navbar-boton">Avance</button>
-            <a class="navbar-boton link-boton" id="sugerencia" href="https://forms.gle/jN9WEGE2hGvLxeNKA">Hacer sugerencia</a>
             <button onclick="verRespuestas()" id="respuestas" class="navbar-boton">Respuestas</button>
             <button onclick="reset()" id="reset" class="navbar-boton">Reset</button>
             <button onclick="agregarCreditos()" id="ajustar-creditos" class="navbar-boton">Ajustar créditos</button>
             <button onclick="copiarDatosAlClipboard()" id="copiar-datos" class="navbar-boton">Copiar datos</button>
             <button onclick="abrirImportarDatos()" id="importar-datos" class="navbar-boton">Cargar datos</button>
-            <button onclick="abrirCuentaFirebase()" id="cuenta-firebase" class="navbar-boton">Cuenta (Opcional)</button>
+            <button onclick="abrirEscolaridad()" id="cargar-escolaridad" class="navbar-boton">Cargar escolaridad</button>
+            <button onclick="abrirCuentaFirebase()" id="cuenta-firebase" class="navbar-boton" hidden>Cuenta (Opcional)</button>
             <div id="redes-sociales" role="group" aria-label="Redes sociales">
                 <a id="github-link" class="red-social-link" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer" href="https://github.com/SimplementeDiego/materias-app">
                     <img src="icons/github.webp" alt="" class="red-social-icono">
@@ -81,7 +81,7 @@
                         <div>
                             <div class="titulo-respuesta">Sobre Plan 2025</div>
                             <div class="info-respuesta margen-inferior-20">
-                                Como soy del Plan 1997, aquellas materias que son exclusivas del Plan 2025 no me aparecen, como "Introducción a la Computación". Creo que la mayoría van a ser de ambos planes, pero si falta alguna del Plan 2025 mándenla como sugerencia así la agrego. Voy a ir agregando materias del Plan 2025 que me aparezcan cuando se vaya publicando más información, como los programas y los Evas.
+                                Podés cambiar de plan desde Configuración. Bedelías publica las unidades curriculares y las previas de cada plan.
                             </div>
                         </div>
                         <div>
@@ -140,6 +140,14 @@
                         <button type="button" onclick="cargarDatosDesdeJson()" id="boton-cargar-datos">Cargar</button>
                     </div>
 
+                    <div id="popup-escolaridad">
+                        <div class="titulo-respuesta">Cargar escolaridad</div>
+                        <label for="archivo-escolaridad">PDF de Bedelías con resultados finales e intermedios</label>
+                        <input id="archivo-escolaridad" type="file" accept=".pdf,application/pdf" onchange="prepararEscolaridad()">
+                        <p id="estado-escolaridad" role="status" aria-live="polite"></p>
+                        <ul id="vista-previa-escolaridad"></ul>
+                        <button id="confirmar-escolaridad" type="button" onclick="guardarEscolaridad()" disabled>Aplicar a mi progreso</button>
+                    </div>
                     <div id="popup-cuenta-firebase">
                         <div class="titulo-popup">Cuenta</div>
                         <div id="firebase-estado" class="info-cuenta-firebase" role="status" aria-live="polite">Firebase no configurado.</div>
@@ -292,8 +300,7 @@
         
     </main>
 
-    <script src="./firebase-config.js?v=2"></script>
-    <script src="./app.js?v=25"></script>
+    <script src="./app.js?v=26"></script>
 
 </body>
 </html>

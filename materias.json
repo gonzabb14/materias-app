@@ -44,6 +44,8 @@
     "id": "CDIV",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Cálculo Diferencial e Integral en una Variable",
+    "nombresEscolaridad": ["CALCULO DIF. E INTEGRAL EN UNA VARIABLE"],
+    "codigosBedelia": ["1061"],
     "aliasBusqueda": "Cálculo DIV",
     "creditos": 13,
     "creditosPorArea": [
@@ -85,6 +87,8 @@
     "id": "CDIVV",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Cálculo Diferencial e Integral en Varias Variables",
+    "nombresEscolaridad": ["CALCULO DIF. E INTEGRAL EN VARIAS VARIABLES"],
+    "codigosBedelia": ["1062"],
     "aliasBusqueda": "Cálculo DIVV",
     "creditos": 13,
     "creditosPorArea": [
@@ -133,6 +137,7 @@
     "id": "MD1",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Matemática Discreta 1",
+    "codigosBedelia": ["1023"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -172,6 +177,7 @@
     "id": "FC",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de la combinatoria",
+    "codigosBedelia": ["2044"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -286,6 +292,7 @@
     "id": "GAL1",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Geometría y Álgebra Lineal 1",
+    "codigosBedelia": ["1030"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -326,6 +333,7 @@
     "id": "P2",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 2",
+    "codigosBedelia": ["1321"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -366,6 +374,7 @@
     "id": "TAR",
     "evaluacion": "cursoConFinalIntegrado",
     "nombreCompleto": "Topología y Análisis Real",
+    "codigosBedelia": ["1886"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -533,6 +542,7 @@
     "id": "FCAC",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Física con Apoyo Computacional",
+    "codigosBedelia": ["1157"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -640,6 +650,7 @@
     "id": "AAL",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Aplicaciones del Álgebra Lineal",
+    "codigosBedelia": ["1872"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -736,6 +747,7 @@
     "id": "FAARP",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de Aprendizaje Automático y Reconocimiento de Patrones",
+    "codigosBedelia": ["5852"],
     "creditos": 8,
     "creditosPorArea": [
       {
@@ -777,6 +789,7 @@
     "id": "PCI",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Procesamiento Cuántico de la Información",
+    "codigosBedelia": ["1158"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -852,6 +865,7 @@
     "id": "MD2",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Matemática Discreta 2",
+    "codigosBedelia": ["1026"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -952,6 +966,7 @@
     "id": "HMA",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Herramientas de Modelización y Análisis",
+    "codigosBedelia": ["2046"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -1010,6 +1025,7 @@
     "id": "PI",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación Imperativa",
+    "codigosBedelia": ["1375"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -1113,6 +1129,7 @@
     "id": "P4",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 4",
+    "codigosBedelia": ["1324"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -1170,6 +1187,7 @@
     "id": "SED",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Simulación a Eventos Discretos",
+    "codigosBedelia": ["1617"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -1218,6 +1236,8 @@
     "id": "PFPPS",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Principios y Fundamentos del Proceso Personal de Software",
+    "nombresEscolaridad": ["PRINC.Y FUND.DEL PROC.PERS.DE SOFTWARE"],
+    "codigosBedelia": ["1767"],
     "creditos": 7,
     "creditosPorArea": [
       {
@@ -1307,6 +1327,7 @@
     "id": "OCM",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Optimización Combinatoria con Metaheurísticas",
+    "codigosBedelia": ["2042"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -1364,6 +1385,7 @@
     "id": "ADA",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Algoritmos de Aproximación",
+    "codigosBedelia": ["1641"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -1435,6 +1457,7 @@
     "id": "FDPE",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de Programación Entera",
+    "codigosBedelia": ["1631"],
     "creditos": 8,
     "creditosPorArea": [
       {
@@ -1466,6 +1489,7 @@
     "id": "MO",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Modelado y Optimización",
+    "codigosBedelia": ["1624"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -1528,6 +1552,7 @@
     "id": "TDPM",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Técnicas de Descomposición en Programación Matemática",
+    "codigosBedelia": ["2398"],
     "creditos": 4,
     "creditosPorArea": [
       {
@@ -1647,6 +1672,7 @@
     "id": "P3",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 3",
+    "codigosBedelia": ["1323"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -1709,6 +1735,7 @@
     "id": "FRA",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de la Robótica Autónoma",
+    "codigosBedelia": ["1857"],
     "creditos": 7,
     "creditosPorArea": [
       {
@@ -2021,6 +2048,7 @@
     "id": "TL",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Teoría de Lenguajes",
+    "codigosBedelia": ["1325"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -2082,6 +2110,7 @@
     "id": "FVC",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Funciones de Variable Compleja",
+    "codigosBedelia": ["1066"],
     "creditos": 5,
     "creditosPorArea": [
       {
@@ -2129,6 +2158,7 @@
     "id": "SO",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Sistemas Operativos",
+    "codigosBedelia": ["1537"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -2196,6 +2226,7 @@
     "id": "CCE",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Códigos para Corrección de Errores",
+    "codigosBedelia": ["2415"],
     "creditos": 8,
     "creditosPorArea": [
       {
@@ -2261,6 +2292,7 @@
     "id": "TACCE",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Temas Avanzados en Códigos para Corrección de Errores",
+    "codigosBedelia": ["1899"],
     "creditos": 7,
     "creditosPorArea": [
       {
@@ -2430,6 +2462,7 @@
     "id": "FO",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de Optimización",
+    "codigosBedelia": ["1871"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -2490,6 +2523,7 @@
     "id": "OCA",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Optimización Continua y Aplicaciones",
+    "codigosBedelia": ["1640"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -2521,6 +2555,7 @@
     "id": "FBD",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de Bases de Datos",
+    "codigosBedelia": ["1911"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -2689,6 +2724,7 @@
     "id": "IO",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Ingeniería de Ontologías",
+    "codigosBedelia": ["2418"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -2775,6 +2811,7 @@
     "id": "BDNR",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Bases de Datos No Relacionales",
+    "codigosBedelia": ["1949"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -2837,6 +2874,7 @@
     "id": "RC",
     "evaluacion": "cursoConExamenObligatorio",
     "nombreCompleto": "Redes de Computadoras",
+    "codigosBedelia": ["1446"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -2931,6 +2969,7 @@
     "id": "RO",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Redes Ópticas",
+    "codigosBedelia": ["5907"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -3094,6 +3133,7 @@
     "id": "TP",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Programación",
+    "codigosBedelia": ["1327"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -3143,6 +3183,7 @@
     "id": "TSE",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Sistemas Empresariales",
+    "codigosBedelia": ["1775"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -3311,6 +3352,7 @@
     "id": "TSCF",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Sistemas Ciber-Físicos",
+    "codigosBedelia": ["1952"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -3448,6 +3490,7 @@
     "id": "GSEAP",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Gestión de Software para Equipos Altamente Performantes",
+    "codigosBedelia": ["2045"],
     "creditos": 9,
     "creditosPorArea": [
       {
@@ -3575,6 +3618,7 @@
     "id": "IIS",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Taller Introductorio de Ingeniería de Software",
+    "codigosBedelia": ["1783"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -3650,6 +3694,7 @@
     "id": "FWS",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de la Web Semántica",
+    "codigosBedelia": ["1942"],
     "creditos": 8,
     "creditosPorArea": [
       {
@@ -3690,6 +3735,7 @@
     "id": "PF",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Funcional",
+    "codigosBedelia": ["1354"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -3747,6 +3793,7 @@
     "id": "PFA",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Funcional Avanzada",
+    "codigosBedelia": ["1350"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -3778,6 +3825,7 @@
     "id": "PL",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Lógica",
+    "codigosBedelia": ["1340"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -3875,6 +3923,7 @@
     "id": "PIS",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Proyecto de Ingeniería de Software",
+    "codigosBedelia": ["1721"],
     "creditos": 15,
     "creditosPorArea": [
       {
@@ -4023,6 +4072,7 @@
     "id": "RNLN",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Redes Neuronales para Lenguaje Natural",
+    "codigosBedelia": ["1887"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -4159,6 +4209,7 @@
     "id": "CGA",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Computación Gráfica Avanzada",
+    "codigosBedelia": ["1349"],
     "creditos": 12,
     "creditosPorArea": [
       {
@@ -4281,6 +4332,7 @@
     "id": "CTS",
     "evaluacion": "cursoOExamenLibre",
     "nombreCompleto": "Ciencia, Tecnología y Sociedad",
+    "codigosBedelia": ["1223"],
     "creditos": 8,
     "creditosPorArea": [
       {
@@ -4309,6 +4361,7 @@
     "id": "TRE",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Robótica Educativa",
+    "codigosBedelia": ["1780"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -4474,6 +4527,7 @@
     "evaluacion": "cursoOExamenLibre",
     "admiteCursoGanadoAnterior": true,
     "nombreCompleto": "Administración General para Ingenieros",
+    "codigosBedelia": ["1944"],
     "creditos": 5,
     "creditosPorArea": [
       {
@@ -4547,6 +4601,7 @@
     "id": "PAI",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Práctica de Administración para Ingenieros",
+    "codigosBedelia": ["1945"],
     "creditos": 5,
     "creditosPorArea": [
       {
@@ -4582,6 +4637,7 @@
     "id": "LRI",
     "evaluacion": "soloExamenLibre",
     "nombreCompleto": "Legislación y Relaciones Industriales",
+    "codigosBedelia": ["2401"],
     "creditos": 6,
     "creditosPorArea": [
       {
@@ -4642,6 +4698,7 @@
     "id": "ASS",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Administración y Seguridad de Sistemas",
+    "codigosBedelia": ["1918"],
     "creditos": 10,
     "creditosPorArea": [
       {
@@ -4731,6 +4788,7 @@
     "id": "PG",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Proyecto de Grado",
+    "codigosBedelia": ["1730"],
     "creditos": 30,
     "creditosPorArea": [
       {
@@ -4918,6 +4976,7 @@
     "id": "VISCO",
     "evaluacion": "soloCurso",
     "nombreCompleto": "Visión por Computadora",
+    "codigosBedelia": ["5865"],
     "aliasBusqueda": "5865 VPC",
     "creditos": 10,
     "creditosPorArea": [
@@ -4968,6 +5027,7 @@
     "id": "TDJ",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Teoría de Juegos",
+    "codigosBedelia": ["D87"],
     "aliasBusqueda": "D87",
     "creditos": 6,
     "creditosPorArea": [
@@ -5001,6 +5061,7 @@
     "id": "INGC",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Inglés Científico",
+    "codigosBedelia": ["816EU"],
     "aliasBusqueda": "816EU",
     "creditos": 4,
     "creditosPorArea": [
@@ -5036,6 +5097,7 @@
     "id": "EDA",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Estructuras de Datos y Algoritmos",
+    "codigosBedelia": ["1376"],
     "creditos": 10,
     "creditosPorArea": [
       {

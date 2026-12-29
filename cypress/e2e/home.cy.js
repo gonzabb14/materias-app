@@ -533,6 +533,26 @@ describe("Configuracion y filtros", () => {
         estadoInicial();
     });
 
+    it("vuelve a buscar en el catálogo completo al cambiar o limpiar filtros", () => {
+        cy.get(".boton-materia:visible").its("length").then((total) => {
+            cy.get("#input-buscar-materia").type("Sistemas Operativos");
+            materiaVisible("SO");
+            cy.get("#input-buscar-materia").clear().type("variable");
+            materiaVisible("CDIV");
+            cy.get("#input-buscar-materia").clear();
+            cy.get(".boton-materia:visible").should("have.length", total);
+
+            cy.get("#select-filtrar-area").select("creditosEnM");
+            materiaVisible("CDIV");
+            cy.get("#select-filtrar-area").select("creditosEnAC_SO_RC");
+            materiaVisible("SO");
+            cy.get("#select-filtrar-area").select("");
+            cy.get("#select-filtrar-semestre").select("segundo");
+            cy.get("#select-filtrar-semestre").select("ambos");
+            cy.get(".boton-materia:visible").should("have.length", total);
+        });
+    });
+
     it("usa los valores default de configuracion", () => {
         cy.get("#mi-toggle-opcionales").should("be.checked");
         cy.get("#mi-toggle-plan").should("not.be.checked");
