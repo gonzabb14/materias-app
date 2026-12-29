@@ -1,5 +1,7 @@
 # materias-app
 
+[Abrir la grilla en GitHub Pages](https://gonzabb14.github.io/materias-app/)
+
 Es una página web para ayudar a estudiantes de Ingeniería en Computación de la UdelaR a llevar el registro de las materias, ver los créditos obtenidos y planificar qué cursar.
 
 No es una herramienta oficial de la UdelaR. La información de avance se debe utilizar como guía, ya que puede contener errores o quedar desactualizada.
