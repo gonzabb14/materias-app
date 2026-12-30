@@ -5142,5 +5142,79 @@
     "esLibre": null,
     "dictadoPrevisto": true,
     "informacion": []
+  },
+  {
+    "evaluacion": "cursoYExamen",
+    "creditos": 10,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnOpcionales",
+        "creditos": 10
+      }
+    ],
+    "reglaHabilitacion": null,
+    "semestre": "ambos",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "informacion": [],
+    "id": "A62",
+    "nombreCompleto": "Gestión de la Innovación y la Tecnología",
+    "aliasBusqueda": "FCEA A62",
+    "esLibre": true,
+    "reglaExamen": {
+      "tipo": "creditosMinimos",
+      "area": "Total",
+      "cantidad": 200
+    }
+  },
+  {
+    "evaluacion": "cursoYExamen",
+    "creditos": 10,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnOpcionales",
+        "creditos": 10
+      }
+    ],
+    "reglaHabilitacion": null,
+    "semestre": "ambos",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "informacion": [],
+    "id": "S42",
+    "nombreCompleto": "Sociología de Dirigentes de Empresas",
+    "aliasBusqueda": "FCEA S42",
+    "esLibre": true,
+    "reglaExamen": {
+      "tipo": "creditosMinimos",
+      "area": "Total",
+      "cantidad": 200
+    }
+  },
+  {
+    "evaluacion": "cursoYExamen",
+    "creditos": 10,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnOpcionales",
+        "creditos": 10
+      }
+    ],
+    "reglaHabilitacion": null,
+    "semestre": "ambos",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "informacion": [],
+    "id": "I546",
+    "nombreCompleto": "Taller: Diseño de Proyectos para la Gestión Universitaria",
+    "aliasBusqueda": "FCEA I546",
+    "esLibre": false,
+    "reglaExamen": null
   }
 ]
