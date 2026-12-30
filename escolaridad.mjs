@@ -104,15 +104,26 @@ export function interpretarEscolaridad(paginas) {
 }
 
 export async function leerEscolaridad(archivo) {
-  const pdfjs = await import("./node_modules/pdfjs-dist/legacy/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).href;
+  const pdfjs = await import("./node_modules/pdfjs-dist/legacy/build/pdf.mjs?v=28");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs?v=28", import.meta.url).href;
   const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()), disableFontFace: true });
   try {
     const pdf = await tarea.promise;
     const paginas = [];
     for (let indice = 1; indice <= pdf.numPages; indice++) {
       const pagina = await pdf.getPage(indice);
-      paginas.push((await pagina.getTextContent()).items);
+      const lector = pagina.streamTextContent().getReader();
+      const items = [];
+      try {
+        while (true) {
+          const { done, value } = await lector.read();
+          if (done) break;
+          items.push(...value.items);
+        }
+      } finally {
+        lector.releaseLock();
+      }
+      paginas.push(items);
     }
     return interpretarEscolaridad(paginas);
   } finally {

@@ -1622,7 +1622,7 @@ async function prepararEscolaridad() {
 
   try {
     estado.textContent = "Leyendo escolaridad…";
-    const { leerEscolaridad, normalizarNombre } = await import("./escolaridad.mjs");
+    const { leerEscolaridad, normalizarNombre } = await import("./escolaridad.mjs?v=28");
     const datos = await leerEscolaridad(archivo);
     if (lectura !== lecturaEscolaridad || popUpActual !== idPopupEscolaridad) return;
     if (datos.plan !== planEscolaridadActivo()) {
