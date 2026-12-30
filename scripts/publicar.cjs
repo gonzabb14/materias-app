@@ -6,7 +6,7 @@ const destino = path.join(raiz, "dist");
 const pdfjs = "node_modules/pdfjs-dist";
 const archivos = [
   "index.html", "app.js", "escolaridad.mjs", "materias.json", "style.css", "icons",
-  pdfjs + "/LICENSE", pdfjs + "/build/pdf.mjs", pdfjs + "/build/pdf.worker.mjs",
+  pdfjs + "/LICENSE", pdfjs + "/legacy/build/pdf.mjs", pdfjs + "/legacy/build/pdf.worker.mjs",
 ];
 
 for (const archivo of archivos) {

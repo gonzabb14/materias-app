@@ -104,8 +104,8 @@ export function interpretarEscolaridad(paginas) {
 }
 
 export async function leerEscolaridad(archivo) {
-  const pdfjs = await import("./node_modules/pdfjs-dist/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./node_modules/pdfjs-dist/build/pdf.worker.mjs", import.meta.url).href;
+  const pdfjs = await import("./node_modules/pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).href;
   const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()), disableFontFace: true });
   try {
     const pdf = await tarea.promise;
