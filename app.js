@@ -742,7 +742,7 @@ function configurarTogglesConfiguracion({ planificacionActiva = false, avanceAct
   mostrarItemConfiguracion(idConfigMatematicaInicial, !avanceActiva);
   mostrarItemConfiguracion(idConfigPlan2025, true);
   mostrarItemConfiguracion(idConfigOpcionales, !avanceActiva && !planificacionActiva);
-  mostrarItemConfiguracion(idConfigTituloAvance, true);
+  mostrarItemConfiguracion(idConfigTituloAvance, !avanceActiva);
   mostrarItemConfiguracion(idConfigAvanceFaltantes, avanceActiva);
 }
 
@@ -3111,11 +3111,81 @@ function renderizarContenidoAvance(contenedor) {
   contenedor.append(crearBloqueAvance(tituloCurricular, filtrarFilasFaltantesAvance(filasCurriculo)));
 }
 
+const ObjetivosVistaAvance = {
+  analista1997: ["Analista en Computación · Plan 1997", 270, "1997"],
+  licenciatura2012: ["Licenciado en Computación · Plan 2012", 360, "1997"],
+  licenciatura2025: ["Licenciado en Computación · Plan 2025", 360, "2025"],
+  ingenieria1997: ["Ingeniero en Computación · Plan 1997", 450, "1997"],
+  ingenieria2025: ["Ingeniero en Computación · Plan 2025", 450, "2025"]
+};
+
+function objetivoVistaAvance() {
+  const guardado = leerLocalStorage("objetivoAvance");
+  if (Object.hasOwn(ObjetivosVistaAvance, guardado)) return guardado;
+  if (tituloAvanceSeleccionado === TituloAvance.ANALISTA) return "analista1997";
+  return plan2025Seleccionado() ? "ingenieria2025" : "ingenieria1997";
+}
+
+function renderizarSelectorObjetivoAvance() {
+  const fila = document.createElement("div");
+  fila.classList.add("container-item-config", "avance-resumen");
+  const label = document.createElement("label");
+  label.htmlFor = "objetivo-avance";
+  label.textContent = "Objetivo académico";
+  const selector = document.createElement("select");
+  selector.id = label.htmlFor;
+  for (const [id, [nombre]] of Object.entries(ObjetivosVistaAvance)) {
+    const opcion = document.createElement("option");
+    opcion.value = id;
+    opcion.textContent = nombre;
+    selector.append(opcion);
+  }
+  selector.value = objetivoVistaAvance();
+  selector.onchange = () => {
+    guardarLocalStorage("objetivoAvance", selector.value);
+    renderizarAvance();
+  };
+  fila.append(label, selector);
+  return fila;
+}
+
+function renderizarContenidoObjetivoAvance(contenedor) {
+  const objetivo = objetivoVistaAvance();
+  const [nombre, meta, plan] = ObjetivosVistaAvance[objetivo];
+  const coincide = plan === (plan2025Seleccionado() ? "2025" : "1997");
+  const licenciatura = objetivo.startsWith("licenciatura");
+  if (coincide && !licenciatura) {
+    const anterior = tituloAvanceSeleccionado;
+    tituloAvanceSeleccionado = objetivo === "analista1997" ? TituloAvance.ANALISTA : TituloAvance.INGENIERIA;
+    try { renderizarContenidoAvance(contenedor); }
+    finally { tituloAvanceSeleccionado = anterior; }
+    return;
+  }
+  const titulo = crearLinea(nombre);
+  titulo.classList.add("titulo-popup");
+  const resumen = document.createElement("section");
+  resumen.classList.add("avance-resumen");
+  const total = creditosBloque.Total;
+  const barra = crearBarraProgresoAvance(total, meta);
+  barra.classList.add("avance-barra-total");
+  resumen.append(crearLinea(`Créditos totales: ${total}/${meta} (${Math.floor(limitarPorcentajeAvance(total, meta))}%)`),
+    barra, crearLinea(`Restantes para el mínimo total: ${Math.max(0, meta - total)}`));
+  const avisos = ["Avance orientativo: el mínimo total no certifica el egreso."];
+  if (!coincide) avisos.push("Se utilizan los créditos del plan configurado actualmente, sin aplicar equivalencias. Para consultar los requisitos del otro plan, cambie la configuración global.");
+  if (licenciatura) avisos.push("Transición, reconocimiento de créditos y requisitos de perfiles pendientes de verificación.");
+  if (objetivo === "licenciatura2012") avisos.push("Meta provisional de 360 créditos; existen referencias a 370.");
+  const aviso = crearLinea(avisos.join(" "));
+  aviso.classList.add("aviso-avance");
+  resumen.append(aviso);
+  contenedor.append(titulo, resumen);
+}
+
 function renderizarAvance() {
   normalizarYGuardarPlanificacion();
   asegurarAvancePlanificacionValida();
   const contenedor = document.getElementById(idVistaAvance);
   contenedor.innerHTML = "";
+  contenedor.append(renderizarSelectorObjetivoAvance());
 
   const selectorPlanificacion = renderizarSelectorAvancePlanificacion();
   if (selectorPlanificacion) {
@@ -3124,7 +3194,7 @@ function renderizarAvance() {
 
   const indicePlanificacion = obtenerIndiceAvancePlanificacion(avancePlanificacionSeleccionada);
   if (indicePlanificacion === null) {
-    renderizarContenidoAvance(contenedor);
+    renderizarContenidoObjetivoAvance(contenedor);
     return;
   }
 
@@ -3133,7 +3203,7 @@ function renderizarAvance() {
     contexto.aprobadas,
     contexto.exoneradas,
     planificacionUsaEstadoActual,
-    () => renderizarContenidoAvance(contenedor)
+    () => renderizarContenidoObjetivoAvance(contenedor)
   );
 }
 
@@ -3899,70 +3969,6 @@ function renderizarSemestrePlanificado(semestrePlanificado, indiceSemestre) {
   return container;
 }
 
-function renderizarObjetivoPlanificacion() {
-  const objetivos = {
-    analista1997: ["Analista en Computación · Plan 1997", 270, "1997"],
-    licenciatura2012: ["Licenciado en Computación · Plan 2012", 360, "1997"],
-    licenciatura2025: ["Licenciado en Computación · Plan 2025", 360, "2025"],
-    ingenieria1997: ["Ingeniero en Computación · Plan 1997", 450, "1997"],
-    ingenieria2025: ["Ingeniero en Computación · Plan 2025", 450, "2025"]
-  };
-  const clave = "objetivoPlanificacion";
-  const guardado = leerLocalStorage(clave);
-  const elegido = Object.hasOwn(objetivos, guardado) ? guardado : "analista1997";
-  const [, meta, plan] = objetivos[elegido];
-  const bloque = document.createElement("section");
-  bloque.classList.add("planificador-bloque", "avance-resumen");
-  const fila = document.createElement("div");
-  fila.classList.add("container-item-config", "planificador-encabezado");
-  const label = document.createElement("label");
-  label.htmlFor = "objetivo-planificacion";
-  label.textContent = "Objetivo académico";
-  const selector = document.createElement("select");
-  selector.id = label.htmlFor;
-  for (const [id, [nombre]] of Object.entries(objetivos)) {
-    const opcion = document.createElement("option");
-    opcion.value = id;
-    opcion.textContent = nombre;
-    selector.append(opcion);
-  }
-  selector.value = elegido;
-  selector.onchange = () => {
-    guardarLocalStorage(clave, selector.value);
-    renderizarPlanificacion();
-  };
-  fila.append(label, selector);
-  bloque.append(fila);
-  const actual = calcularCreditosDelContextoPlanificado(obtenerContextoPlanificacion(0));
-  const proyectado = calcularCreditosDelContextoPlanificado(obtenerContextoPlanificacion(planificacionSemestres.length));
-  const barra = crearBarraProgresoAvance(proyectado, meta);
-  barra.classList.add("avance-barra-total");
-  bloque.append(
-    crearLinea(`Créditos de base: ${actual}/${meta} (${(actual / meta * 100).toFixed(1)}%)`),
-    crearLinea(`Créditos planificados netos: ${proyectado - actual}`),
-    crearLinea(`Avance proyectado: ${proyectado}/${meta} (${(proyectado / meta * 100).toFixed(1)}%)`),
-    barra,
-    crearLinea(`Restantes para el mínimo total: ${Math.max(0, meta - proyectado)}`)
-  );
-  const avisos = ["El total de créditos no certifica el cumplimiento de requisitos curriculares."];
-  if (plan !== (plan2025Seleccionado() ? "2025" : "1997")) {
-    avisos.push("Estimación con los créditos del plan configurado actualmente; no aplica equivalencias ni cambia las previaturas.");
-  }
-  if (elegido.startsWith("licenciatura")) {
-    avisos.push("Licenciatura: avance orientativo. Transición, reconocimiento de créditos y perfiles pendientes de verificación.");
-  }
-  if (elegido === "licenciatura2012") {
-    avisos.push("Meta provisional de 360 créditos; existen referencias a 370 créditos.");
-  }
-  if (plan2025Seleccionado() && contarMateriasSinCreditosPublicados(obtenerContextoPlanificacion(planificacionSemestres.length).exoneradas)) {
-    avisos.push("Hay materias sin créditos publicados para el Plan 2025.");
-  }
-  const aviso = crearLinea(avisos.join(" "));
-  aviso.classList.add("aviso-avance");
-  bloque.append(aviso);
-  return bloque;
-}
-
 function renderizarPlanificacion() {
   normalizarYGuardarPlanificacion();
 
@@ -3973,7 +3979,6 @@ function renderizarPlanificacion() {
   titulo.classList.add("titulo-popup");
   titulo.textContent = "Planificación de semestres";
   contenedor.append(titulo);
-  contenedor.append(renderizarObjetivoPlanificacion());
   contenedor.append(renderizarToggleEstadoPlanificador());
   contenedor.append(renderizarExoneradasPlanificador());
 
