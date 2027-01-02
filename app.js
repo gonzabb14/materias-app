@@ -3,6 +3,7 @@
 const LocalStorageNombres = Object.freeze({
   materiasAprobadas: "materiasAprobadas",
   materiasExoneradas: "materiasExoneradas",
+  escolaridad: "escolaridad",
   semestre : "semestre",
   vistaSeleccionada: "vistaSeleccionada",
   seleccionOpcionales: "seleccionOpcionales",
@@ -250,6 +251,7 @@ const idPopupRespuestas = "popup-respuestas"
 const idPopupListaMaterias = "popup-lista-materias";
 const idPopupAjustarCreditos = "popup-ajustar-creditos";
 const idPopupImportarDatos = "popup-importar-datos";
+const idPopupEscolaridad = "popup-escolaridad";
 const idPopupCuentaFirebase = "popup-cuenta-firebase";
 const idPopupReset = "popup-reset";
 const idVistaPlanificacion = "vista-planificacion";
@@ -427,6 +429,10 @@ let Pasan;
 let PG;
 
 const materiasPorNombre = new Map();
+let escolaridadGuardada = [];
+let escolaridadActiva = new Map();
+let escolaridadPendiente = null;
+let lecturaEscolaridad = 0;
 const nombresMateriasExcluidasInicialmente = new Set(["IC", "MI"]);
 
 function reglaDesdeJson(regla) {
@@ -464,6 +470,8 @@ function actualizarMateriaDesdeJson(materia, datos) {
   const creditosPorArea = datos.creditosPorArea ?? [];
   materia.nombreCompleto = datos.nombreCompleto;
   materia.aliasBusqueda = datos.aliasBusqueda ?? "";
+  materia.nombresEscolaridad = datos.nombresEscolaridad ?? [];
+  materia.codigosBedelia = datos.codigosBedelia ?? [];
   materia.creditos = datos.creditos;
   materia.semestre = datos.semestre;
   materia.obligatoriaIngenieria1997 = datos.obligatoriaIngenieria1997;
@@ -630,7 +638,6 @@ function toggleMI() {
     Materias.push(MI)
   }
   rehacerPaginaSinEstado();
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(MI.nombre, Materias.includes(MI));
   reconstruirEstadoPagina();
@@ -649,8 +656,8 @@ function togglePlan() {
     historialExoneradas.delete(MD1.nombre);
     Materias.push(IC);
   }
+  actualizarMateriasDeEscolaridad();
   rehacerPaginaSinEstado();
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(FC.nombre, Materias.includes(IC));
   reconstruirEstadoPagina();
@@ -659,7 +666,6 @@ function togglePlan() {
 
 function toggleOpcionales() {
   seleccionOpcionales = document.getElementById("mi-toggle-opcionales").checked;
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(LocalStorageNombres.seleccionOpcionales, JSON.stringify(seleccionOpcionales));
 }
@@ -678,6 +684,10 @@ function tieneCreditosDeAlternativaCurricular(nombre, exoneradas) {
 
 function toggleMateria(nombre) {
   const materiaActual = encontrarMateriaPorNombre(nombre);
+  if (materiaActual.soloEscolaridad || escolaridadActiva.get(nombre)?.estado === "final") {
+    popUpGeneral(nombre, "informacion");
+    return;
+  }
   switch (materiaActual.estado) {
     case Estado.DESHABILITADA:
       popUpGeneral(nombre, "previas");
@@ -732,7 +742,7 @@ function configurarTogglesConfiguracion({ planificacionActiva = false, avanceAct
   mostrarItemConfiguracion(idConfigMatematicaInicial, !avanceActiva);
   mostrarItemConfiguracion(idConfigPlan2025, true);
   mostrarItemConfiguracion(idConfigOpcionales, !avanceActiva && !planificacionActiva);
-  mostrarItemConfiguracion(idConfigTituloAvance, true);
+  mostrarItemConfiguracion(idConfigTituloAvance, !avanceActiva);
   mostrarItemConfiguracion(idConfigAvanceFaltantes, avanceActiva);
 }
 
@@ -784,7 +794,6 @@ function seleccionarSemestre(idSemestre) {
   if (selectSemestre) {
     selectSemestre.value = seleccionSemestre;
   }
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(LocalStorageNombres.semestre, seleccionSemestre);
 }
@@ -795,7 +804,6 @@ function actualizarFiltroSemestre() {
 
 function verMaterias() {
   cambiarClaseActivaEnNav(idBotonMaterias);
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarVistaPlanificacion(false);
   mostrarVistaAvance(false);
   guardarLocalStorage(LocalStorageNombres.vistaSeleccionada, idBotonMaterias);
@@ -803,12 +811,14 @@ function verMaterias() {
 }
 
 function normalizarTexto(texto) {
-  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return texto.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 function materiaCumpleFiltroTexto(materia) {
   if (!filtroTextoMateria) return true;
-  const textoMateria = normalizarTexto(`${materia.nombre} ${materia.nombreCompleto} ${materia.aliasBusqueda}`);
+  const textoMateria = normalizarTexto([materia.nombre, materia.nombreCompleto, materia.aliasBusqueda,
+    ...(materia.nombresEscolaridad ?? []), ...(materia.codigosBedelia ?? [])].join(" "));
   return textoMateria.includes(filtroTextoMateria);
 }
 
@@ -819,7 +829,6 @@ function materiaCumpleFiltroArea(materia) {
 function actualizarFiltroMaterias() {
   filtroTextoMateria = normalizarTexto(document.getElementById(idInputBuscarMateria).value.trim());
   filtroAreaMateria = document.getElementById(idSelectFiltrarArea).value;
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
 }
 
@@ -850,14 +859,6 @@ function isMateriaValid(materia) {
   return (semestreLibre || semestreAmbos || semestrePrimero || semestreSegundo) && opcionales && materiaCumpleFiltroTexto(materia) && materiaCumpleFiltroArea(materia);
 }
 
-function evaluarMostrarMateria(materia) {
-  isMateriaValid(materia) ? displayFlex(materia.nombre) : displayNone(materia.nombre);
-}
-
-function mostrarBotonesDeMateriasQueCorresponda() {
-  Materias.forEach( (materia) => { evaluarMostrarMateria(materia) });
-}
-
 function toggleMenu() {
   isNavbarOpen() ? displayFlex(idNavbar) : displayNone(idNavbar);
   document.getElementById(idHam).classList.toggle("abierto");
@@ -872,7 +873,7 @@ function establecerEstadoBotonMateria(materia){
   const boton = document.getElementById(materia.nombre);
   const { cumple } = evaluarRegla(materia.reglaHabilitacion);
   const sinCurso = !historialAprobadas.has(materia.nombre);
-  if (!cumple || (sinCurso && (materia.dictadoPrevisto || !evaluarRegla(materia.reglaParaIniciarCurso).cumple)) || tieneCreditosDeAlternativaCurricular(materia.nombre, historialExoneradas)) {
+  if (!escolaridadActiva.has(materia.nombre) && (!cumple || (sinCurso && (materia.dictadoPrevisto || !evaluarRegla(materia.reglaParaIniciarCurso).cumple)) || tieneCreditosDeAlternativaCurricular(materia.nombre, historialExoneradas))) {
     materia.estado = Estado.DESHABILITADA;
     boton.style.background = colorDeshabilitada;
     boton.setAttribute("aria-description", "Materia no habilitada.");
@@ -1486,6 +1487,211 @@ function copiarDatosAlClipboard() {
     });
 }
 
+function planEscolaridadActivo() {
+  return plan2025Seleccionado() ? "2025" : "1997";
+}
+
+function validarEscolaridadGuardada(entradas) {
+  const claves = new Set();
+  return Array.isArray(entradas) && entradas.every(entrada => {
+    if (!entrada || !["1997", "2025"].includes(entrada.plan) ||
+        !["curso", "final"].includes(entrada.estado) ||
+        typeof entrada.nombre !== "string" || !entrada.nombre.trim() || entrada.nombre.length > 240 ||
+        !Number.isInteger(entrada.creditos) || entrada.creditos < 0 || entrada.creditos > 450 ||
+        typeof entrada.id !== "string" || claves.has(entrada.plan + ":" + entrada.id)) return false;
+
+    const esIdLocal = new RegExp("^ES" + entrada.plan + "-[A-Z0-9-]{1,180}$").test(entrada.id);
+    const areaDelPlan = entrada.plan === "2025" ? AreasCreditos2025 : AreasCreditos1997;
+    if ((!esIdLocal && !materiasPorNombre.has(entrada.id)) || !Array.isArray(entrada.aportes) ||
+        !entrada.aportes.every(aporte => aporte && Object.hasOwn(areaDelPlan, aporte.area) &&
+          Number.isInteger(aporte.creditos) && aporte.creditos >= 0) ||
+        entrada.aportes.reduce((total, aporte) => total + aporte.creditos, 0) > entrada.creditos) return false;
+
+    claves.add(entrada.plan + ":" + entrada.id);
+    return true;
+  });
+}
+
+function actualizarMateriasDeEscolaridad() {
+  // Quitar del historial efectivo las aprobaciones del plan anterior.
+  for (const [id, registro] of escolaridadActiva) {
+    if (registro.estado === "final") historialExoneradas.delete(id);
+    if (!historialExoneradas.has(id)) historialAprobadas.delete(id);
+  }
+  Materias = Materias.filter(materia => !materia.soloEscolaridad);
+  for (const [id, materia] of materiasPorNombre) {
+    if (materia.soloEscolaridad) materiasPorNombre.delete(id);
+  }
+
+  const plan = planEscolaridadActivo();
+  escolaridadActiva = new Map();
+  for (const registro of escolaridadGuardada) {
+    if (registro.plan !== plan) continue;
+    const { id, nombre } = registro;
+    let materia = materiasPorNombre.get(id);
+    if (!materia) {
+      materia = new Materia(id, registro.creditos, nombre, Semestre.AMBOS, false, null, []);
+      actualizarMateriaDesdeJson(materia, {
+        nombreCompleto: nombre,
+        aliasBusqueda: "",
+        creditos: registro.creditos,
+        semestre: Semestre.AMBOS,
+        evaluacion: "cursoYExamen",
+        creditosPorArea: plan === "1997" ? registro.aportes : [],
+        creditosPorArea2025: plan === "2025" ? registro.aportes : [],
+      });
+      materia.soloEscolaridad = true;
+      materiasPorNombre.set(id, materia);
+    }
+    if (!Materias.includes(materia) && id !== "MI") Materias.push(materia);
+    if (Materias.includes(materia)) escolaridadActiva.set(id, registro);
+  }
+}
+
+function abrirEscolaridad() {
+  lecturaEscolaridad++;
+  escolaridadPendiente = null;
+  document.getElementById("archivo-escolaridad").value = "";
+  document.getElementById("vista-previa-escolaridad").replaceChildren();
+  document.getElementById("estado-escolaridad").textContent = "";
+  document.getElementById("confirmar-escolaridad").disabled = true;
+  openPopup(idPopupEscolaridad);
+}
+
+function mapearEscolaridad({ plan, materias }, normalizarNombre) {
+  const areas = plan === "2025" ? AreasCreditos2025 : AreasCreditos1997;
+  const siglasEnEscolaridad = {
+    "ARQUIT S OP Y REDES DE COMP": "creditosEnAC_SO_RC",
+    "A INTEG TALLERES PASANT Y PROY": "creditosEnTall_Pasa_Proy",
+    "CIENCIAS HUMANAS Y SOCIALES": "creditosEnCHS",
+    "B DATOS Y SIST DE INFORMACION": "creditosEnBD_SI",
+    "BASES DE DATOS Y SIST DE INF": "creditosEnBD_SI",
+    "BASES DE DATOS Y SISTEMAS DE INFORMACION": "creditosEnBD_SI",
+    "CALCULO NUMERICO Y SIMBOLICO": "creditosEnMN",
+  };
+  const idsPorArea = new Map(Object.entries(areas).map(([id, area]) => [normalizarNombre(area), id]));
+  const candidatas = [...materiasPorNombre.values()].filter(materia => !materia.soloEscolaridad &&
+    (plan !== "1997" || materia !== IC));
+  const nuevas = new Map();
+
+  for (const fila of materias) {
+    const nombreNormalizado = normalizarNombre(fila.nombre);
+    if (!nombreNormalizado) continue;
+    const coincidencias = candidatas.filter(materia => [
+      materia.nombreCompleto, materia.aliasBusqueda, ...(materia.nombresEscolaridad ?? []),
+    ].some(valor => valor && normalizarNombre(valor) === nombreNormalizado));
+    if (coincidencias.length > 1) {
+      throw new Error("Hay más de una materia del catálogo con el nombre «" + fila.nombre + "».");
+    }
+
+    const conocida = coincidencias[0];
+    const id = conocida?.nombre ?? "ES" + plan + "-" + nombreNormalizado.replaceAll(" ", "-").slice(0, 180);
+    const anterior = nuevas.get(id);
+    // Si el PDF muestra el curso y la aprobación final, solo el resultado final aporta créditos.
+    if (anterior?.estado === "final" && fila.estado === "curso") continue;
+    const registro = anterior?.estado === fila.estado ? anterior : {
+      id, plan, nombre: fila.nombre, estado: fila.estado, creditos: 0, aportes: [],
+    };
+    const nombreArea = normalizarNombre(fila.area.replace(/^\s*[IVX]+(?:\.[IVX]+)*\.?\s*-\s*/, ""));
+    const area = idsPorArea.get(nombreArea) ?? siglasEnEscolaridad[nombreArea];
+    const claveArea = area && Object.hasOwn(areas, area) ? area : null;
+    const aportesLeidos = registro.aportesLeidos ?? new Map();
+    const clave = claveArea ?? nombreArea;
+    if (!aportesLeidos.has(clave)) {
+      aportesLeidos.set(clave, fila.creditos);
+      registro.creditos += fila.creditos;
+      if (claveArea) registro.aportes.push({ area: claveArea, creditos: fila.creditos });
+    }
+    registro.aportesLeidos = aportesLeidos;
+    nuevas.set(id, registro);
+  }
+  return [...nuevas.values()].map(({ aportesLeidos, ...registro }) => registro);
+}
+
+async function prepararEscolaridad() {
+  const archivo = document.getElementById("archivo-escolaridad").files[0];
+  const estado = document.getElementById("estado-escolaridad");
+  const lista = document.getElementById("vista-previa-escolaridad");
+  const confirmar = document.getElementById("confirmar-escolaridad");
+  const lectura = ++lecturaEscolaridad;
+  escolaridadPendiente = null;
+  lista.replaceChildren();
+  confirmar.disabled = true;
+  estado.textContent = "";
+  if (!archivo) return;
+
+  try {
+    estado.textContent = "Leyendo escolaridad…";
+    const { leerEscolaridad, normalizarNombre } = await import("./escolaridad.mjs?v=28");
+    const datos = await leerEscolaridad(archivo);
+    if (lectura !== lecturaEscolaridad || popUpActual !== idPopupEscolaridad) return;
+    if (datos.plan !== planEscolaridadActivo()) {
+      throw new Error("La escolaridad es del Plan " + datos.plan + ". Seleccioná ese plan en Configuración y volvé a cargarla.");
+    }
+
+    const registros = mapearEscolaridad(datos, normalizarNombre);
+    if (!registros.length || !validarEscolaridadGuardada(registros)) {
+      throw new Error("No se pudieron reconocer aprobaciones válidas en la escolaridad.");
+    }
+    escolaridadPendiente = registros;
+    let cursos = 0;
+    let finales = 0;
+    let creditosFinales = 0;
+    for (const registro of registros) {
+      const final = registro.estado === "final";
+      if (final) {
+        finales++;
+        creditosFinales += registro.creditos;
+      } else {
+        cursos++;
+      }
+      const li = document.createElement("li");
+      const nueva = !materiasPorNombre.has(registro.id);
+      const creditosConArea = registro.aportes.reduce((suma, aporte) => suma + aporte.creditos, 0);
+      const detalleArea = registro.aportes.map(({ area, creditos }) => creditos + " en " + TraduccionBloqueCreditos[area]);
+      if (final && creditosConArea < registro.creditos) detalleArea.push("área pendiente para " + (registro.creditos - creditosConArea));
+      li.textContent = registro.nombre + " · " +
+        (final ? "Aprobación final (" + registro.creditos + " créditos)" : "Curso ganado") +
+        (nueva ? " · Nueva en tu historial" : "") +
+        (final && detalleArea.length ? " · " + detalleArea.join(", ") : "");
+      lista.appendChild(li);
+    }
+    estado.textContent = "Plan " + datos.plan + ". " + finales + " aprobaciones finales y " + cursos + " cursos ganados.";
+    if (datos.totalDeclarado !== null && datos.totalDeclarado !== creditosFinales) {
+      escolaridadPendiente = null;
+      estado.textContent += " Los créditos leídos difieren del total del PDF (" + datos.totalDeclarado + "). La escolaridad requiere revisión.";
+      return;
+    }
+    confirmar.disabled = false;
+  } catch (error) {
+    if (lectura === lecturaEscolaridad) estado.textContent = error.message || "No se pudo leer el PDF.";
+  }
+}
+
+async function guardarEscolaridad() {
+  if (!escolaridadPendiente?.length || escolaridadPendiente[0].plan !== planEscolaridadActivo()) return;
+  const nuevos = new Map(escolaridadGuardada.map(registro => [registro.plan + ":" + registro.id, registro]));
+  for (const registro of escolaridadPendiente) {
+    const clave = registro.plan + ":" + registro.id;
+    if (nuevos.get(clave)?.estado === "final" && registro.estado === "curso") continue;
+    nuevos.set(clave, registro);
+  }
+  const datos = crearBackupLocalStorage().datos;
+  datos.escolaridad = JSON.stringify([...nuevos.values()]);
+  if (escolaridadPendiente.some(registro => registro.id === "MI")) datos.MI = "true";
+  document.getElementById("confirmar-escolaridad").disabled = true;
+  try {
+    await reemplazarEstadoConDatosImportados(datos);
+    mostrarMensajeUsuario("Escolaridad incorporada a tu progreso.");
+  } catch (error) {
+    document.getElementById("estado-escolaridad").textContent = error.message;
+    if (popUpActual !== idPopupEscolaridad) {
+      openPopup(idPopupEscolaridad);
+    }
+    document.getElementById("confirmar-escolaridad").disabled = false;
+  }
+}
+
 function abrirImportarDatos() {
   document.getElementById(idTextareaImportarDatos).value = "";
   openPopup(idPopupImportarDatos);
@@ -1910,6 +2116,8 @@ function validarDatosImportados(datosImportados) {
     `La materia "${MD1.nombre}" no pertenece al plan alternativo seleccionado.`
   );
 
+  exigirDatoImportado(validarEscolaridadGuardada(obtenerCampoJsonImportado(datosImportados, "escolaridad", [])),
+    "El respaldo contiene registros de escolaridad no válidos.");
   validarRegistrosImportados(datosImportados);
 }
 
@@ -1998,6 +2206,7 @@ function ocultarPopupActual() {
     idPopupListaMaterias,
     idPopupAjustarCreditos,
     idPopupImportarDatos,
+    idPopupEscolaridad,
     idPopupCuentaFirebase,
     idPopupReset
   ].forEach((idPopup) => {
@@ -2009,6 +2218,7 @@ function ocultarPopupActual() {
 }
 
 function reiniciarEstadoEnMemoria() {
+  escolaridadActiva = new Map();
   registros.splice(0, registros.length);
   creditosPorArea.clear();
   historialAprobadas = new Set();
@@ -2189,7 +2399,7 @@ function reconstruyoEstadoValido(incluirCreditosActuales = true){
           huboCambio = true;
         } else {
           let {cumple} = evaluarRegla(materia.reglaHabilitacion);
-          if (cumple) {
+          if (cumple || (incluirCreditosActuales && escolaridadActiva.has(nombreMateria))) {
             huboCambio = true;
             auxHistorialAprobadas.delete(nombreMateria);
             historialAprobadas.add(nombreMateria);
@@ -2206,7 +2416,7 @@ function reconstruyoEstadoValido(incluirCreditosActuales = true){
           return;
         }
         let {cumple} = evaluarRegla(materia.reglaHabilitacion);
-        if (cumple) {
+        if (cumple || (incluirCreditosActuales && escolaridadActiva.get(nombreMateria)?.estado === "final")) {
           huboCambio = true;
           auxHistorialExoneradas.delete(nombreMateria);
           historialExoneradas.add(nombreMateria);
@@ -2218,7 +2428,8 @@ function reconstruyoEstadoValido(incluirCreditosActuales = true){
     calcularCreditosParaEstado(incluirCreditosActuales);
     const materiasInvalidas = new Set([...historialAprobadas, ...historialExoneradas].filter((nombreMateria) => {
       const materia = encontrarMateriaPorNombre(nombreMateria);
-      return !materia || !evaluarRegla(materia.reglaHabilitacion).cumple;
+      return !materia || (!(incluirCreditosActuales && escolaridadActiva.has(nombreMateria)) &&
+        !evaluarRegla(materia.reglaHabilitacion).cumple);
     }));
     materiasInvalidas.forEach((nombreMateria) => {
       historialAprobadas.delete(nombreMateria);
@@ -2256,12 +2467,19 @@ function calcularCreditosSinCreditosManuales() {
 }
 
 function reconstruirEstadoPagina() {
+  for (const [nombre, registro] of escolaridadActiva) {
+    historialAprobadas.add(nombre);
+    if (registro.estado === "final") historialExoneradas.add(nombre);
+  }
   reconstruyoEstadoValido();
   calcularCreditos();
   Materias.forEach((materia) => { establecerEstadoBotonMateria(materia); });
   actualizarCreditosTitulo();
-  guardarLocalStorage(LocalStorageNombres.materiasExoneradas, JSON.stringify(Array.from(historialExoneradas.values())));
-  guardarLocalStorage(LocalStorageNombres.materiasAprobadas, JSON.stringify(Array.from(historialAprobadas.values())));
+  const finalesManuales = [...historialExoneradas].filter(nombre => escolaridadActiva.get(nombre)?.estado !== "final");
+  const aprobadasManuales = [...historialAprobadas].filter(nombre =>
+    !escolaridadActiva.has(nombre) || (historialExoneradas.has(nombre) && escolaridadActiva.get(nombre).estado === "curso"));
+  guardarLocalStorage(LocalStorageNombres.materiasExoneradas, JSON.stringify(finalesManuales));
+  guardarLocalStorage(LocalStorageNombres.materiasAprobadas, JSON.stringify(aprobadasManuales));
   programarGuardadoFirebase();
   renderizarAvanceSiActivo();
 }
@@ -2281,6 +2499,10 @@ function actualizarPlanificacionTrasCambioConfiguracion() {
 }
 
 function borrarProgreso() {
+  if (!eliminarLocalStorage(LocalStorageNombres.escolaridad)) return;
+  escolaridadGuardada = [];
+  actualizarMateriasDeEscolaridad();
+  rehacerPaginaSinEstado();
   historialAprobadas.clear();
   historialExoneradas.clear();
   registros.splice(0, registros.length);
@@ -2296,7 +2518,6 @@ function borrarProgreso() {
   guardarLocalStorage(LocalStorageNombres.avancePlanificacion, avancePlanificacionSeleccionada);
   actualizarRegistros();
   reconstruirEstadoPagina();
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   renderizarPlanificacionSiActiva();
   closePopup();
@@ -2324,11 +2545,15 @@ function sumarCreditos(materia) {
 }
 
 function obtenerAportesMateria(materia) {
+  const registro = escolaridadActiva.get(materia.nombre);
+  if (registro?.estado === "final" || materia.soloEscolaridad) return registro?.aportes ?? [];
   if (plan2025Seleccionado()) return materia.creditosPorArea2025;
   return materia.creditosPorArea?.length ? materia.creditosPorArea : [{ area: materia.area, creditos: materia.creditos }];
 }
 
 function calcularCreditosMateria(materia) {
+  const registro = escolaridadActiva.get(materia.nombre);
+  if (registro?.estado === "final" || materia.soloEscolaridad) return registro?.creditos ?? null;
   if (plan2025Seleccionado()) return materia.creditos2025;
   return obtenerAportesMateria(materia).reduce((total, { creditos }) => total + creditos, 0);
 }
@@ -2479,7 +2704,6 @@ function cambiarTituloAvance(titulo) {
   guardarLocalStorage(LocalStorageNombres.tituloAvance, tituloAvanceSeleccionado);
   rehacerPaginaSinEstado();
   Materias.forEach(establecerEstadoBotonMateria);
-  mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   renderizarPlanificacionSiActiva();
 }
@@ -2887,11 +3111,81 @@ function renderizarContenidoAvance(contenedor) {
   contenedor.append(crearBloqueAvance(tituloCurricular, filtrarFilasFaltantesAvance(filasCurriculo)));
 }
 
+const ObjetivosVistaAvance = {
+  analista1997: ["Analista en Computación · Plan 1997", 270, "1997"],
+  licenciatura2012: ["Licenciado en Computación · Plan 2012", 360, "1997"],
+  licenciatura2025: ["Licenciado en Computación · Plan 2025", 360, "2025"],
+  ingenieria1997: ["Ingeniero en Computación · Plan 1997", 450, "1997"],
+  ingenieria2025: ["Ingeniero en Computación · Plan 2025", 450, "2025"]
+};
+
+function objetivoVistaAvance() {
+  const guardado = leerLocalStorage("objetivoAvance");
+  if (Object.hasOwn(ObjetivosVistaAvance, guardado)) return guardado;
+  if (tituloAvanceSeleccionado === TituloAvance.ANALISTA) return "analista1997";
+  return plan2025Seleccionado() ? "ingenieria2025" : "ingenieria1997";
+}
+
+function renderizarSelectorObjetivoAvance() {
+  const fila = document.createElement("div");
+  fila.classList.add("container-item-config", "avance-resumen");
+  const label = document.createElement("label");
+  label.htmlFor = "objetivo-avance";
+  label.textContent = "Objetivo académico";
+  const selector = document.createElement("select");
+  selector.id = label.htmlFor;
+  for (const [id, [nombre]] of Object.entries(ObjetivosVistaAvance)) {
+    const opcion = document.createElement("option");
+    opcion.value = id;
+    opcion.textContent = nombre;
+    selector.append(opcion);
+  }
+  selector.value = objetivoVistaAvance();
+  selector.onchange = () => {
+    guardarLocalStorage("objetivoAvance", selector.value);
+    renderizarAvance();
+  };
+  fila.append(label, selector);
+  return fila;
+}
+
+function renderizarContenidoObjetivoAvance(contenedor) {
+  const objetivo = objetivoVistaAvance();
+  const [nombre, meta, plan] = ObjetivosVistaAvance[objetivo];
+  const coincide = plan === (plan2025Seleccionado() ? "2025" : "1997");
+  const licenciatura = objetivo.startsWith("licenciatura");
+  if (coincide && !licenciatura) {
+    const anterior = tituloAvanceSeleccionado;
+    tituloAvanceSeleccionado = objetivo === "analista1997" ? TituloAvance.ANALISTA : TituloAvance.INGENIERIA;
+    try { renderizarContenidoAvance(contenedor); }
+    finally { tituloAvanceSeleccionado = anterior; }
+    return;
+  }
+  const titulo = crearLinea(nombre);
+  titulo.classList.add("titulo-popup");
+  const resumen = document.createElement("section");
+  resumen.classList.add("avance-resumen");
+  const total = creditosBloque.Total;
+  const barra = crearBarraProgresoAvance(total, meta);
+  barra.classList.add("avance-barra-total");
+  resumen.append(crearLinea(`Créditos totales: ${total}/${meta} (${Math.floor(limitarPorcentajeAvance(total, meta))}%)`),
+    barra, crearLinea(`Restantes para el mínimo total: ${Math.max(0, meta - total)}`));
+  const avisos = ["Avance orientativo: el mínimo total no certifica el egreso."];
+  if (!coincide) avisos.push("Se utilizan los créditos del plan configurado actualmente, sin aplicar equivalencias. Para consultar los requisitos del otro plan, cambie la configuración global.");
+  if (licenciatura) avisos.push("Transición, reconocimiento de créditos y requisitos de perfiles pendientes de verificación.");
+  if (objetivo === "licenciatura2012") avisos.push("Meta provisional de 360 créditos; existen referencias a 370.");
+  const aviso = crearLinea(avisos.join(" "));
+  aviso.classList.add("aviso-avance");
+  resumen.append(aviso);
+  contenedor.append(titulo, resumen);
+}
+
 function renderizarAvance() {
   normalizarYGuardarPlanificacion();
   asegurarAvancePlanificacionValida();
   const contenedor = document.getElementById(idVistaAvance);
   contenedor.innerHTML = "";
+  contenedor.append(renderizarSelectorObjetivoAvance());
 
   const selectorPlanificacion = renderizarSelectorAvancePlanificacion();
   if (selectorPlanificacion) {
@@ -2900,7 +3194,7 @@ function renderizarAvance() {
 
   const indicePlanificacion = obtenerIndiceAvancePlanificacion(avancePlanificacionSeleccionada);
   if (indicePlanificacion === null) {
-    renderizarContenidoAvance(contenedor);
+    renderizarContenidoObjetivoAvance(contenedor);
     return;
   }
 
@@ -2909,7 +3203,7 @@ function renderizarAvance() {
     contexto.aprobadas,
     contexto.exoneradas,
     planificacionUsaEstadoActual,
-    () => renderizarContenidoAvance(contenedor)
+    () => renderizarContenidoObjetivoAvance(contenedor)
   );
 }
 
@@ -3031,7 +3325,7 @@ function textoResumenPeriodoPlanificado(semestrePlanificado, indiceSemestre) {
 }
 
 function materiaSeDictaEnSemestrePlanificado(materia, semestre) {
-  if (!materia) return false;
+  if (!materia || materia.soloEscolaridad) return false;
   if (esPeriodoExamenesPlanificado(semestre)) return true;
   return !materia.dejoDeDictarse && (materia.semestre === Semestre.AMBOS || materia.semestre === semestre);
 }
@@ -3354,6 +3648,7 @@ function obtenerMateriasDisponiblesParaPlan(indiceSemestre) {
   const habilitada = esExamen ? materiaHabilitadaParaExamen : materiaHabilitadaParaPlan;
 
   return Materias.filter((materia) => (
+    !materia.soloEscolaridad &&
     !seleccionadasActuales.has(materia.nombre) &&
     !tieneCreditosDeAlternativaCurricular(materia.nombre, exoneradasEnPeriodo) &&
     (esExamen ? !exoneradas.has(materia.nombre) : !yaConsideradas.has(materia.nombre)) &&
@@ -4237,15 +4532,15 @@ function eventoAjustarCreditos() {
 
 function mostrarSeccionesQueCorrespondan() {
   if (vistaPlanificacionActiva || vistaAvanceActiva) return;
-  for (let index = 0; index < PG.peso; index++) {
-    const interno = document.getElementById(`seccion-materias-${index+1}`);
-    const externo = interno.closest(".container-seccion");
-    const listaBotones = interno.querySelectorAll(".boton-materia");
-    const allHidden = Array.from(listaBotones).every(btn => {
-      const estiloBoton = getComputedStyle(btn);
-      return estiloBoton.display === "none";
-    });
-    externo.style.display = allHidden ? "none" : "flex";
+  const seccionesVisibles = new Set();
+  for (const materia of Materias) {
+    const visible = isMateriaValid(materia);
+    document.getElementById(materia.nombre).style.display = visible ? "flex" : "none";
+    if (visible) seccionesVisibles.add(materia.peso);
+  }
+  for (let peso = 1; peso <= PG.peso; peso++) {
+    const seccion = document.getElementById(`seccion-materias-${peso}`).parentElement;
+    seccion.style.display = seccionesVisibles.has(peso) ? "flex" : "none";
   }
 }
 
@@ -4280,6 +4575,9 @@ function cargarMateriasYCreditosDesdeStorage() {
     Materias = Materias.filter(materia => materia !== MD1);
     Materias.push(IC);
   }
+  const guardada = leerJsonLocalStorage(LocalStorageNombres.escolaridad, []);
+  escolaridadGuardada = validarEscolaridadGuardada(guardada) ? guardada : [];
+  actualizarMateriasDeEscolaridad();
   const registrosGuardados = leerJsonLocalStorage("registros", []);
   const registrosValidos = Array.isArray(registrosGuardados)
     ? registrosGuardados
@@ -4315,7 +4613,6 @@ function refrescarProgresoDeOtraPestana() {
     planificacionSemestres = JSON.parse(datos.planificacionSemestres);
     avancePlanificacionSeleccionada = obtenerAvancePlanificacionValido(avancePlanificacionSeleccionada);
     cargarMateriasYCreditosDesdeStorage();
-    mostrarBotonesDeMateriasQueCorresponda();
     mostrarSeccionesQueCorrespondan();
     renderizarPlanificacionSiActiva();
   } finally {

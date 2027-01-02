@@ -1,5 +1,7 @@
 # materias-app
 
+[Abrir la grilla en GitHub Pages](https://gonzabb14.github.io/materias-app/)
+
 Es una página web para ayudar a estudiantes de Ingeniería en Computación de la UdelaR a llevar el registro de las materias, ver los créditos obtenidos y planificar qué cursar.
 
 No es una herramienta oficial de la UdelaR. La información de avance se debe utilizar como guía, ya que puede contener errores o quedar desactualizada.
@@ -51,13 +53,27 @@ Avance utiliza el plan seleccionado. Para el Plan 2025 muestra los mínimos publ
 1. El progreso, la planificación, los créditos ajustados y la configuración se mantienen al recargar la página. En Materias se conserva el semestre seleccionado. La búsqueda queda vacía y el filtro de área vuelve a «Todas».
 2. **Copiar datos** genera un respaldo en formato JSON y lo copia al portapapeles.
 3. **Cargar datos** permite restaurar ese respaldo. La página valida el JSON completo y conserva el estado actual si encuentra un error. En el formato del respaldo, los códigos de `materiasExoneradas` también deben figurar en `materiasAprobadas`.
-4. **Cuenta (Opcional)** permite crear una cuenta con email y contraseña para sincronizar los cursos aprobados, las materias exoneradas, la planificación, los ajustes de créditos y la configuración del plan de estudios. Cada dispositivo recuerda la vista, el tema, el semestre seleccionado y los períodos desplegados.
-5. Si una sola copia cambió desde la última sincronización, se actualiza la otra automáticamente. Si el dispositivo y la cuenta tienen cambios académicos distintos, la página indica qué difiere y permite elegir la copia que se quiere conservar.
-6. También se puede cerrar sesión o pedir un email para cambiar la contraseña.
+4. El fork guarda el progreso en este navegador. Para pasar el progreso a otro dispositivo, usá **Copiar datos** y **Cargar datos**.
+
+### Cargar escolaridad
+
+1. Pedí en Bedelías la escolaridad de Ingeniería en Computación con **resultados finales e intermedios**.
+2. Seleccioná en la app el mismo plan que figura en el documento y abrí **Cargar escolaridad**. La aplicación lee el PDF en el navegador.
+3. Revisá la vista previa y aplicá los cambios. Los cursos ganados quedan registrados sin créditos. Las aprobaciones finales toman los créditos y las áreas del documento. Las materias ausentes del catálogo se crean en tu historial local.
+
+### Ejecutar y publicar
+
+- Con Node.js 22.13 o posterior, ejecutá `npm ci` y `npm start`. La app queda en `http://localhost:8080`.
+- Para un hosting estático, ejecutá `npm run build` y publicá el contenido de `dist/`. Ahí se incluyen el lector de PDF y su worker.
+
+### Actualizar el catálogo
+
+Instalá Chromium con `npx playwright install chromium` y ejecutá `npm run exportar:bedelias`. El script recorre [Planes de estudio / Previas de Bedelías](https://bedelias.udelar.edu.uy/) y copia la composición pública de 1997 y 2025 a `datos/bedelias.json`. Cada fila incluye el código, el nombre y los créditos aportados al grupo. Una unidad puede tener varias filas si reparte créditos entre grupos.
+
+Compará esa exportación con `materias.json` antes de incorporar cambios. Conservá el `id` interno, agregá los códigos oficiales verificados en `codigosBedelia` y guardá las variantes que figuren en los PDFs en `nombresEscolaridad`. Contrastá el dictado con el calendario de cursos del semestre en SGAE.
 
 ### Otras opciones
 
 1. **Ajustar créditos** permite agregar o quitar créditos manualmente por área. Sirve para materias que todavía no están contempladas o para casos especiales.
 2. **Reset** pide confirmación antes de borrar el progreso y volver al estado inicial.
-3. **Hacer sugerencia** abre un formulario para enviar dudas, errores o materias que faltan.
-4. **Respuestas** muestra aclaraciones a sugerencias que ya fueron recibidas.
+3. **Respuestas** muestra aclaraciones sobre el funcionamiento de la grilla.

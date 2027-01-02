@@ -596,7 +596,7 @@ main {
     outline-offset: 3px;
 }
 
-#popup-materia, #popup-respuestas, #popup-lista-materias, #popup-ajustar-creditos, #popup-importar-datos, #popup-cuenta-firebase, #popup-reset {
+#popup-materia, #popup-respuestas, #popup-lista-materias, #popup-ajustar-creditos, #popup-importar-datos, #popup-cuenta-firebase, #popup-reset, #popup-escolaridad {
     display: none;
     overflow-y: auto;
     flex: 1 1 auto;
@@ -605,6 +605,21 @@ main {
     flex-direction: column;
     height: 100%;
     overscroll-behavior: contain;
+}
+
+#popup-escolaridad {
+    gap: 12px;
+    align-items: stretch;
+}
+
+#vista-previa-escolaridad {
+    overflow-y: auto;
+    margin: 0;
+    padding-inline-start: 24px;
+}
+
+#vista-previa-escolaridad:empty {
+    display: none;
 }
 
 #boton-confirmar-borrar {
